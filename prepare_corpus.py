@@ -1,4 +1,3 @@
-"""Rebuild the five-paper pilot corpus. Downloads public publisher resources and BGE only."""
 import os, json, re, requests, shutil
 from pathlib import Path
 from urllib.parse import quote
@@ -9,7 +8,9 @@ import pymupdf, faiss
 from tqdm.auto import tqdm
 from sentence_transformers import SentenceTransformer
 ROOT=Path(os.environ.get('SCILENS_ROOT',Path(__file__).resolve().parent)).expanduser().resolve()
-DIRS={k:ROOT/p for k,p in {'papers':'data/papers','xml':'data/xml','reference_figures':'data/reference_figures','reference_metadata':'data/reference_metadata','chunks':'outputs/chunks','indexes':'indexes','metadata':'outputs/metadata'}.items()}
+DIRS={k:ROOT/p for k,p in {'papers':'data/papers','xml':'data/xml','reference_figures':
+                           'data/reference_figures','reference_metadata':'data/reference_metadata',
+                           'chunks':'outputs/chunks','indexes':'indexes','metadata':'outputs/metadata'}.items()}
 for d in DIRS.values(): d.mkdir(parents=True,exist_ok=True)
 PMC_BUCKET = "https://pmc-oa-opendata.s3.amazonaws.com"
 
@@ -406,9 +407,7 @@ if __name__=='__main__':
 
     scientific_chunks = []
 
-    # -----------------------------------------
     # 1. Scientific text sections
-    # -----------------------------------------
 
     for section in reference_corpus["sections"]:
 
@@ -438,9 +437,7 @@ if __name__=='__main__':
             })
 
 
-    # -----------------------------------------
     # 2. Scientific figures and captions
-    # -----------------------------------------
 
     for figure in reference_corpus["figures"]:
 
@@ -465,9 +462,7 @@ if __name__=='__main__':
         })
 
 
-    # -----------------------------------------
     # 3. Structured scientific tables
-    # -----------------------------------------
 
     for table in reference_corpus["tables"]:
 
