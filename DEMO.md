@@ -1,4 +1,4 @@
-# SciLens AI — Application Demonstration
+# SciLens AI: Application Demonstration
 
 SciLens AI provides an interactive interface for scientific
 question answering, multimodal evidence inspection and

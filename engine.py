@@ -1,4 +1,3 @@
-"""Multimodal scientific retrieval and reasoning runtime for SciLens AI."""
 import os, json, re, time, hashlib, threading
 from pathlib import Path
 from typing import TypedDict, Literal
