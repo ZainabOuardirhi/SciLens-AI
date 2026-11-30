@@ -7,7 +7,7 @@
 SciLens AI investigates how scientific text, tables and figures can be retrieved and interpreted by a local vision-language model with traceable evidence. It was developed on a five-publication computational pathology corpus and evaluated in a small development pilot. It is not a clinical decision support system.
 
 
-[Application demonstration](DEMO.md) — Visual examples of scientific reasoning, evidence verification and experimental evaluation.
+[Application demonstration](DEMO.md) : Visual examples of scientific reasoning, evidence verification and experimental evaluation.
 
 ## Architecture
 
@@ -88,11 +88,11 @@ V2 executed all 15 pilot runs (five questions × three modes). On Q01, original 
 
 ## Repository contents
 
-- `app.py` — Streamlit interface (recorded replay and live GPU modes)
-- `engine.py` — standalone retrieval, VLM reasoning and LangGraph verification runtime
-- `prepare_corpus.py` — reconstruct the pilot corpus and FAISS index
-- `evaluation/questions.json` — original ten pilot questions and reference facts
-- `evaluation/pilot_replay.json` — recorded V2 pilot outputs
+- `app.py` : Streamlit interface (recorded replay and live GPU modes)
+- `engine.py` : standalone retrieval, VLM reasoning and LangGraph verification runtime
+- `prepare_corpus.py` : reconstruct the pilot corpus and FAISS index
+- `evaluation/questions.json` : original ten pilot questions and reference facts
+- `evaluation/pilot_replay.json` : recorded V2 pilot outputs
 
 ## Data and licensing
 
