@@ -7,29 +7,7 @@
 SciLens AI investigates how scientific text, tables and figures can be retrieved and interpreted by a local vision-language model with traceable evidence. It was developed on a five-publication computational pathology corpus and evaluated in a small development pilot. It is not a clinical decision support system.
 
 
-## Application
-
-SciLens AI provides an interactive interface for scientific
-question answering, multimodal evidence inspection and
-claim-level verification.
-
-### Research assistant
-
-![SciLens AI interface](assets/research_assistant.png)
-
-### Multimodal scientific reasoning
-
-![Scientific reasoning](assets/scientific_reasoning.png)
-
-### Claim-level evidence verification
-
-![Claim verification](assets/claim_verification.png)
-
-### Experimental evaluation
-
-![Evaluation dashboard](assets/evaluation_dashboard.png)
-
-![Benchmark results](assets/benchmark_results.png)
+[Application demonstration](DEMO.md) — Visual examples of scientific reasoning, evidence verification and experimental evaluation.
 
 ## Architecture
 
