@@ -1,0 +1,16 @@
+streamlit>=1.40,<2
+pandas>=2.2,<4
+numpy>=1.26,<3
+Pillow>=10
+pymupdf>=1.24
+requests>=2.31
+sentence-transformers>=3.4,<6
+transformers>=4.51,<5
+accelerate>=1.2
+faiss-cpu>=1.9
+rank-bm25>=0.2.2
+qwen-vl-utils>=0.0.8,<0.1
+langgraph>=0.2,<2
+pydantic>=2,<3
+tqdm>=4.66
+# Install CUDA-compatible torch and torchvision separately (see README).

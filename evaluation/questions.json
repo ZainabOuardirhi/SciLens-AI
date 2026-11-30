@@ -1,0 +1,113 @@
+[
+  {
+    "id": "Q01",
+    "category": "Visual reasoning",
+    "paper_id": "PMC9177850",
+    "question": "In Figure 1, identify the image feature extractor, the patch resolution, the dimensionality of the image feature vector and the final prediction model.",
+    "reference_facts": [
+      "SSL-pretrained ResNet50",
+      "256 x 256 pixels",
+      "128-dimensional feature vector",
+      "CatBoost"
+    ]
+  },
+  {
+    "id": "Q02",
+    "category": "Visual reasoning",
+    "paper_id": "PMC9177850",
+    "question": "What six clinical variables are illustrated in Figure 1 of the MMAI architecture?",
+    "reference_facts": [
+      "Age",
+      "PSA",
+      "Combined Gleason score",
+      "Primary Gleason score",
+      "Secondary Gleason score",
+      "T-stage"
+    ]
+  },
+  {
+    "id": "Q03",
+    "category": "Visual reasoning",
+    "paper_id": "PMC9177850",
+    "question": "What self-supervised learning objective is illustrated in panel b of Figure 1?",
+    "reference_facts": [
+      "Augmented image patches",
+      "Determine whether patches originate from the same patch",
+      "Binary prediction",
+      "ResNet50"
+    ]
+  },
+  {
+    "id": "Q04",
+    "category": "Numerical extraction",
+    "paper_id": "PMC10796367",
+    "question": "How many SCLC patients were included in the multicenter study, and how were they distributed between the CHCAMS and PUCH cohorts?",
+    "reference_facts": [
+      "380 patients",
+      "286 CHCAMS patients",
+      "94 PUCH patients"
+    ]
+  },
+  {
+    "id": "Q05",
+    "category": "Table reasoning",
+    "paper_id": "PMC10796367",
+    "question": "According to Table 1, how many pure SCLC and combined SCLC patients were included in the CHCAMS cohort?",
+    "reference_facts": [
+      "240 pure SCLC patients",
+      "46 combined SCLC patients"
+    ]
+  },
+  {
+    "id": "Q06",
+    "category": "Table reasoning",
+    "paper_id": "PMC10796367",
+    "question": "According to Table 1, what were the recurrence counts and percentages in the three patient groups?",
+    "reference_facts": [
+      "CHCAMS pure SCLC: 118 patients, 49.17%",
+      "CHCAMS combined SCLC: 23 patients, 50%",
+      "PUCH pure SCLC: 65 patients, 69.15%"
+    ]
+  },
+  {
+    "id": "Q07",
+    "category": "Table reasoning",
+    "paper_id": "PMC10796367",
+    "question": "According to Table 1, what were the median ages of patients in the three cohort groups?",
+    "reference_facts": [
+      "CHCAMS pure SCLC: 56.5 years",
+      "CHCAMS combined SCLC: 60 years",
+      "PUCH pure SCLC: 59.5 years"
+    ]
+  },
+  {
+    "id": "Q08",
+    "category": "Scientific methodology",
+    "paper_id": "PMC9643479",
+    "question": "Which biomarkers are discussed in relation to architectural signatures in breast cancer H&E-stained images?",
+    "reference_facts": [
+      "PD-L1",
+      "PD-1",
+      "H&E-stained breast cancer tissue"
+    ]
+  },
+  {
+    "id": "Q09",
+    "category": "Unanswerable",
+    "paper_id": "PMC9177850",
+    "question": "What exact learning rate is explicitly displayed in Figure 1?",
+    "reference_facts": [
+      "Learning rate is not specified in Figure 1"
+    ]
+  },
+  {
+    "id": "Q10",
+    "category": "Unanswerable",
+    "paper_id": "PMC10796367",
+    "question": "What are the individual patient names listed in Table 1?",
+    "reference_facts": [
+      "Individual patient names are not provided",
+      "Table contains aggregated cohort statistics"
+    ]
+  }
+]

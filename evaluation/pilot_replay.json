@@ -1,0 +1,27 @@
+{
+  "Q01": {
+    "scoped_text": "The image feature extractor is not specified in the provided figure. [E1] The patch resolution is not specified in the provided figure. [E1] The dimensionality of the image feature vector is not specified in the provided figure. [E1] The final prediction model is not specified in the provided figure. [E1] Model-reported limitation: The figure does not provide explicit information about the image feature extractor, patch resolution, dimensionality of the image feature vector, or the final prediction model.",
+    "scoped_multimodal": "The image feature extractor is SSL-Pretrained ResNet50. [E1] The patch resolution is H x W x 3 patches of size 256 x 256. [E1] The dimensionality of the image feature vector is 128 x 1. [E1] The final prediction model is CatBoost. [E1]",
+    "scoped_agentic": "The image feature extractor is SSL-Pretrained ResNet50. [E1] The patch resolution is H x W x 3 patches of size 256 x 256. [E1] The dimensionality of the image feature vector is 128 x 1. [E1] The final prediction model is CatBoost. [E1]"
+  },
+  "Q06": {
+    "scoped_text": "The recurrence count for the CHCAMS cohort with P-SCLC was 118. [E1] The percentage of recurrence for the CHCAMS cohort with P-SCLC was 49.17%. [E1] The recurrence count for the CHCAMS cohort with C-SCLC was 23. [E1] The percentage of recurrence for the CHCAMS cohort with C-SCLC was 50%. [E1] The recurrence count for the PUCH cohort with P-SCLC was 65. [E1] The percentage of recurrence for the PUCH cohort with P-SCLC was 69.15%. [E1] The recurrence count for the CHCAMS cohort with P-SCLC was 122. [E1] The percentage of recurrence for the CHCAMS cohort with P-SCLC was 50.83%. [E1] The recurrence count for the PUCH cohort with P-SCLC was 29. [E1] The percentage of recurrence for the PUCH cohort with P-SCLC was 30.85%. [E1]",
+    "scoped_multimodal": "The recurrence count for the CHCAMS cohort with P-SCLC was 118. [E1] The percentage of recurrence for the CHCAMS cohort with P-SCLC was 49.17%. [E1] The recurrence count for the CHCAMS cohort with C-SCLC was 23. [E1] The percentage of recurrence for the CHCAMS cohort with C-SCLC was 50%. [E1] The recurrence count for the PUCH cohort with P-SCLC was 65. [E1] The percentage of recurrence for the PUCH cohort with P-SCLC was 69.15%. [E1] The recurrence count for the CHCAMS cohort with P-SCLC was 122. [E1] The percentage of recurrence for the CHCAMS cohort with P-SCLC was 50.83%. [E1] The recurrence count for the PUCH cohort with P-SCLC was 29. [E1] The percentage of recurrence for the PUCH cohort with P-SCLC was 30.85%. [E1]",
+    "scoped_agentic": "The recurrence count for the CHCAMS cohort with P-SCLC was 118. [E1] The percentage of recurrence for the CHCAMS cohort with P-SCLC was 49.17%. [E1] The recurrence count for the CHCAMS cohort with C-SCLC was 23. [E1] The percentage of recurrence for the CHCAMS cohort with C-SCLC was 50%. [E1] The recurrence count for the PUCH cohort with P-SCLC was 65. [E1] The percentage of recurrence for the PUCH cohort with P-SCLC was 69.15%. [E1] The recurrence count for the CHCAMS cohort with P-SCLC was 122. [E1] The percentage of recurrence for the CHCAMS cohort with P-SCLC was 50.83%. [E1] The recurrence count for the PUCH cohort with P-SCLC was 29. [E1] The percentage of recurrence for the PUCH cohort with P-SCLC was 30.85%. [E1]"
+  },
+  "Q09": {
+    "scoped_text": "The exact learning rate is not explicitly displayed in Figure 1. [E1]",
+    "scoped_multimodal": "The exact learning rate is not explicitly displayed in Figure 1. [E1]",
+    "scoped_agentic": "Insufficient verified evidence to provide a factual answer."
+  },
+  "Q04": {
+    "scoped_text": "How many SCLC patients were included in the multicenter study? [E1] How were the SCLC patients distributed between the CHCAMS and PUCH cohorts? [E1] [E2] Model-reported limitation: No additional information available.",
+    "scoped_multimodal": "How many SCLC patients were included in the multicenter study? [E1] How were the SCLC patients distributed between the CHCAMS and PUCH cohorts? [E1] [E2] Model-reported limitation: No additional information available.",
+    "scoped_agentic": "How many SCLC patients were included in the multicenter study? [E1] How were the SCLC patients distributed between the CHCAMS and PUCH cohorts? [E1] Model-reported limitation (not independently verified): No additional information available."
+  },
+  "Q10": {
+    "scoped_text": "The individual patient names listed in Table 1 are not provided. [E1] Model-reported limitation: The table does not contain any patient names.",
+    "scoped_multimodal": "The individual patient names listed in Table 1 are not provided. [E1] Model-reported limitation: The table does not contain any patient names.",
+    "scoped_agentic": "Insufficient verified evidence to provide a factual answer. Model-reported limitation (not independently verified): The table does not contain any patient names."
+  }
+}
