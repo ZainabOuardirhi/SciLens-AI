@@ -15,7 +15,7 @@ PAPERS={
 'PMC10858881':'Regression-based molecular biomarker prediction',
 'PMC11582649':'In-context learning for multimodal pathology classification',
 'PMC10796367':'Histopathology-based SCLC prognosis and therapeutic response'}
-NOTES={'Q01':'All four requested facts recovered by both scoped multimodal and agentic RAG; this does not isolate the verifier contribution.', 'Q04':'Known regression: V2 repeated the question rather than answering it. The live app adds a declarative-claim validator; its effect has not been benchmarked.', 'Q06':'All three requested recurrence pairs were recovered, but the response also mislabels non-recurrence values as recurrence. Do not use as clinical evidence.', 'Q09':'Source restriction avoids the unsupported assertion that 0.03 is displayed in Figure 1. Generic abstention is less informative than a precise absence statement.', 'Q10':'The table does not list individual patient names. The agentic response abstains.'}
+NOTES={'Q01':'All four requested facts recovered by both scoped multimodal and agentic RAG; this does not isolate the verifier contribution.', 'Q04':'Known failure case: the evaluated configurations repeated the question rather than answering it. The live app adds a declarative-claim validator; its effect has not been benchmarked.', 'Q06':'All three requested recurrence pairs were recovered, but the response also mislabels non-recurrence values as recurrence. Do not use as clinical evidence.', 'Q09':'Source restriction avoids the unsupported assertion that 0.03 is displayed in Figure 1. Generic abstention is less informative than a precise absence statement.', 'Q10':'The table does not list individual patient names. The agentic response abstains.'}
 st.set_page_config(page_title='SciLens AI',page_icon='🔬',layout='wide')
 st.markdown('''<style>
 .block-container{max-width:1320px;padding-top:2rem;padding-bottom:3rem} [data-testid="stMetric"]{border:1px solid #dce4ed;border-radius:12px;padding:14px} .hero{padding:24px 28px;background:#122b43;color:#fff;border-radius:14px;margin-bottom:20px} .hero h1{margin:0;font-size:2.4rem;letter-spacing:-.03em;color:#fff} .hero p{margin:5px 0 0;color:#cfdfed} .eyebrow{font-size:.75rem;letter-spacing:.16em;color:#86d9d1;font-weight:700}
@@ -92,13 +92,13 @@ if page=='Research assistant':
     else:
         if not sample: st.info('Choose a recorded question or enable live inference for custom questions.')
         else:
-            st.info('Recorded output from the V2 pilot. No new inference is performed.')
+            st.info('Recorded output from the pilot evaluation. No new inference is performed.')
             st.write(sample['question']); st.markdown(f"[Source publication · {sample['paper_id']}](https://europepmc.org/articles/{sample['paper_id']})")
             answer=PILOT[sample['id']][mode]
             st.subheader('Recorded answer'); st.markdown(answer)
             st.subheader('Scientific assessment'); st.write(NOTES[sample['id']]); st.write('**Reference facts**'); st.write('\n'.join('- '+x for x in sample['reference_facts']))
             st.download_button('Export recorded answer',answer,file_name=f"{sample['id']}_{mode}.md")
-            st.caption('Replay shows original V2 results; the small live-app validation changes are not included in these measurements.')
+            st.caption('Replay shows the recorded experimental results; the small live-app validation changes are not included in these measurements.')
 elif page=='Scientific library':
     st.subheader('Biomedical publication library')
     query=st.text_input('Filter publications')
@@ -122,16 +122,16 @@ elif page=='Scientific library':
 elif page=='Evaluation':
     st.subheader('Pilot evaluation · recorded measurements')
     st.caption('Small development benchmark; not a held-out evaluation or overall scientific accuracy.')
-    a,b,c=st.columns(3); a.metric('Hybrid publication Hit@5','90%'); b.metric('Q01 visual fact recall','100%','+25 percentage points'); c.metric('V2 pilot completion','15/15')
+    a,b,c=st.columns(3); a.metric('Hybrid publication Hit@5','90%'); b.metric('Q01 visual fact recall','100%','+25 percentage points'); c.metric('Pilot completion','15/15')
     st.markdown('#### Publication retrieval · 10 questions')
     df=pd.DataFrame({'BM25':[.8,.8,.6,.8],'Semantic':[.7,.8,.62,.7333],'Hybrid RRF':[.8,.9,.64,.82]},index=['Hit@1','Hit@5','Publication precision@5','MRR@5']); st.dataframe(df.style.format('{:.2%}'),use_container_width=True); st.bar_chart(df, stack=False)
-    st.markdown('#### V2 end-to-end latency · 5 questions per mode')
+    st.markdown('#### End-to-end inference latency · 5 questions per mode')
     lat=pd.DataFrame({'Mean seconds':[1.926209,2.026688,5.283660],'Median seconds':[1.430158,1.426774,2.719815]},index=['Scoped text','Scoped multimodal','Scoped agentic']); st.bar_chart(lat, stack=False); st.dataframe(lat.round(2),use_container_width=True)
     st.markdown('#### Failure analysis')
     for q, note in NOTES.items(): st.markdown(f'**{q}** — {note}')
     st.warning('Q06 recovered all expected numerical pairs but produced four additional false numerical statements (6/10 correct). Same-model verification does not guarantee correctness. Aggregate precision, recall and citation correctness are not yet established.')
-    p=ROOT/'outputs/evaluation/v2/qa_results_v2.json'
-    if p.exists(): st.download_button('Export original local V2 benchmark',p.read_bytes(),file_name=p.name,mime='application/json')
+    p = ROOT / 'outputs/evaluation/qa_benchmark_results.json'
+    if p.exists(): st.download_button('Export local benchmark results',p.read_bytes(),file_name=p.name,mime='application/json')
 else:
     st.subheader('About SciLens AI')
     st.markdown('''Multimodal Scientific Literature Analysis

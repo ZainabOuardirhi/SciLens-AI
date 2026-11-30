@@ -36,7 +36,7 @@ python -m pip install -r requirements-demo.txt
 python -m streamlit run app.py
 ```
 
-Select **Recorded pilot replay** (default). These are saved model outputs, not new inference. The demo includes five questions and three V2 modes; the evaluation page includes both successful and failed reasoning cases. No model, paper, or image downloads are required. The library shows actual local assets only if present.
+Select **Recorded pilot replay** (default). These are saved model outputs, not new inference. The demo includes five questions and three reasoning configurations; the evaluation page includes both successful and failed reasoning cases. No model, paper, or image downloads are required. The library shows actual local assets only if present.
 
 ## Live inference
 
@@ -76,12 +76,12 @@ Check storage and GPU availability before downloading weights. `prepare_corpus.p
 
 Ten development queries, publication-level relevance (not passage-level correctness).
 
-V2 executed all 15 pilot runs (five questions × three modes). On Q01, original agentic RAG recovered 3/4 reference facts; scoped multimodal and scoped agentic RAG recovered 4/4. Both V2 modes recognized CatBoost. Source isolation and tiling changed together, so their separate contributions are not established. Mean V2 latencies were 1.93 s (text), 2.03 s (multimodal) and 5.28 s (agentic), measured on RTX 5090. Not a held-out benchmark.
+The source-constrained framework completed all 15 pilot runs (five questions × three modes). On Q01, baseline agentic RAG recovered 3/4 reference facts; scoped multimodal and scoped agentic RAG recovered 4/4. Both source-constrained multimodal configurations recognized CatBoost. Source isolation and tiling changed together, so their separate contributions are not established. Mean inference latencies were 1.93 s (text), 2.03 s (multimodal) and 5.28 s (agentic), measured on RTX 5090. Not a held-out benchmark.
 
 ### Failure analysis and limitations
 
 - Q06: all three recurrence count/percentage pairs were recovered, but four additional numerical statements mislabeled non-recurrence as recurrence (6/10 numerical statements correct).
-- Q04: all V2 modes repeated the question rather than answering. The live application adds a basic interrogative-claim validation guard; this and the stricter table instructions are **not yet experimentally validated**. Recorded outputs are unchanged.
+- Q04: all three evaluated configurations repeated the question rather than answering. The live application adds a basic interrogative-claim validation guard; this and the stricter table instructions are **not yet experimentally validated**. Recorded outputs are unchanged.
 - Q09: restricting retrieval to Figure 1 prevents attribution of a methodology-only learning rate to the figure; the agentic response gives generic abstention.
 - Same-model verification can repeat generation errors; model support rates are not independent accuracy. No overall QA accuracy or citation correctness is claimed.
 - Current RAG uses publisher-provided JATS and images, not validated general-purpose arbitrary PDF extraction. The app does not offer arbitrary PDF upload.
@@ -92,7 +92,7 @@ V2 executed all 15 pilot runs (five questions × three modes). On Q01, original 
 - `engine.py` — standalone retrieval, VLM reasoning and LangGraph verification runtime
 - `prepare_corpus.py` — reconstruct the pilot corpus and FAISS index
 - `evaluation/questions.json` — original ten pilot questions and reference facts
-- `evaluation/pilot_replay.json` — recorded V2 pilot outputs
+- `evaluation/pilot_replay.json` — recorded pilot evaluation outputs
 
 ## Data and licensing
 

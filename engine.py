@@ -1,4 +1,4 @@
-"""Runtime for the publisher-assisted SciLens V2 prototype."""
+"""Multimodal scientific retrieval and reasoning runtime for SciLens AI."""
 import os, json, re, time, hashlib, threading
 from pathlib import Path
 from typing import TypedDict, Literal
@@ -10,8 +10,8 @@ from langgraph.graph import StateGraph, START, END
 
 ROOT = Path(os.environ.get('SCILENS_ROOT', Path(__file__).resolve().parent)).expanduser().resolve()
 DIRS = {k: ROOT / p for k,p in {'xml':'data/xml','chunks':'outputs/chunks','indexes':'indexes','evaluation':'outputs/evaluation','reference_figures':'data/reference_figures'}.items()}
-V2_DIR = DIRS['evaluation'] / 'app_v2_1'
-V2_TABLES = {}
+RUNTIME_CACHE_DIR = DIRS['evaluation'] / 'scilens_runtime'
+STRUCTURED_TABLES = {}
 LOCK = threading.RLock()
 READY = False
 
@@ -469,7 +469,7 @@ def source_refs(question):
     refs = re.findall(r'\b(fig(?:ure)?\.?|table)\s*(\d+[a-z]?)\b', question, re.I)
     return list(dict.fromkeys(('table' if t.lower() == 'table' else 'figure', n.lower()) for t,n in refs))
 
-def scoped_retrieval_v2(question, paper_id=None):
+def retrieve_scoped_evidence(question, paper_id=None):
     refs = source_refs(question)
     if refs:
         # Exact source labels, not semantic similarity. Never add unrelated context.
@@ -496,13 +496,13 @@ def scoped_retrieval_v2(question, paper_id=None):
         r['citation_id'] = f'E{i}'
         if r['modality'] == 'table':
             key = (r['paper_id'],str(r.get('label','')).lower())
-            if key in V2_TABLES:
-                r.update(V2_TABLES[key]); r['table_spans_expanded'] = True
+            if key in STRUCTURED_TABLES:
+                r.update(STRUCTURED_TABLES[key]); r['table_spans_expanded'] = True
     return {'intent':intent,'scope':scope,'evidence':records}
 
-# %% V2: visual context, strict structured outputs and verification
+# Visual context, structured generation and claim verification
 
-def visual_paths_v2(record, zoom=False):
+def get_visual_paths(record, zoom=False):
     path = Path(record['image_path']) if record.get('image_path') else None
     if not path or not path.is_file(): return []
     paths = [str(path)]
@@ -513,7 +513,7 @@ def visual_paths_v2(record, zoom=False):
         if min(w,h) < 80: return paths
         digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
         for j,(x0,y0,x1,y1) in enumerate([(0,0,.60,.60),(.40,0,1,.60),(0,.40,.60,1),(.40,.40,1,1)]):
-            dest = V2_DIR / 'visual_tiles' / f'{digest}_{j}.png'
+            dest = RUNTIME_CACHE_DIR / 'visual_tiles' / f'{digest}_{j}.png'
             if not dest.exists():
                 tile = im.crop((int(x0*w),int(y0*h),int(x1*w),int(y1*h)))
                 factor = min(2, 1200/max(tile.size))
@@ -523,14 +523,14 @@ def visual_paths_v2(record, zoom=False):
             paths.append(str(dest))
     return paths
 
-def context_v2(question,evidence,scope,use_images=True,zoom=False):
+def build_scientific_context(question,evidence,scope,use_images=True,zoom=False):
     blocks=[]; paths=[]
     for r in evidence:
         block=f"[{r['citation_id']}] {r['paper_id']} | {r['modality']} | {r['label']}"
         if r['modality']=='figure':
             # For explicit figure questions, captions are contextual, not proof of visible labels.
             block += '\nCaption (not proof of what is visibly displayed): '+r['text']
-            imgs=visual_paths_v2(r,zoom=zoom) if use_images else []
+            imgs=get_visual_paths(r,zoom=zoom) if use_images else []
             if imgs:
                 start=len(paths)+1; paths.extend(imgs)
                 block+=f'\nImage {start} is the original figure.'
@@ -542,7 +542,7 @@ def context_v2(question,evidence,scope,use_images=True,zoom=False):
     prompt+='\nIf a question asks what is displayed in a figure, use visible pixels only; captions may orient but cannot establish a visible value. If pixels are unavailable, say that visibility cannot be established. For tables keep the column and row relationship exact. Answer only the requested question. Never invent a value. Explicitly distinguish absent information from unreadable information.'
     return prompt,paths
 
-class V2Claim(BaseModel):
+class ScientificClaim(BaseModel):
     claim: str = Field(min_length=1)
     citations: list[str] = Field(default_factory=list)
 
@@ -554,18 +554,18 @@ class V2Claim(BaseModel):
             raise ValueError('A claim must be a declarative answer, not a question.')
         return value
 
-class V2Answer(BaseModel):
-    claims: list[V2Claim] = Field(default_factory=list,max_length=12)
+class ScientificAnswer(BaseModel):
+    claims: list[ScientificClaim] = Field(default_factory=list,max_length=12)
     abstention: str = ''
 
-class V2Check(BaseModel):
+class VerificationResult(BaseModel):
     status: Literal['supported','partial','contradicted','unverifiable']
     relevant: bool
     supporting_ids: list[str] = Field(default_factory=list)
     explanation: str
 
 
-def validated_generate_v2(prompt,paths,schema,limits=(700,1200,1600)):
+def generate_validated_output(prompt,paths,schema,limits=(700,1200,1600)):
     errors=[]
     for i,limit in enumerate(limits):
         suffix='' if i==0 else '\nPrevious output was invalid. Return ONLY a short complete JSON object, no markdown, no trailing commas. Limit to essential facts.'
@@ -577,16 +577,16 @@ def validated_generate_v2(prompt,paths,schema,limits=(700,1200,1600)):
             errors.append(str(exc)[:500])
     raise ValueError('Structured output failed after retries: '+' | '.join(errors))
 
-def reason_v2(question,evidence,scope,use_images=True,zoom=True):
+def reason_over_evidence(question,evidence,scope,use_images=True,zoom=True):
     if not evidence: return {'claims':[],'abstention':scope,'attempts':0,'n_images':0}
     if not use_images and all(r["modality"] == "figure" for r in evidence):
         return {"claims":[],"abstention":"Figure pixels are unavailable in text-only mode; visible details cannot be established.","attempts":0,"n_images":0}
-    prompt,paths=context_v2(question,evidence,scope,use_images,zoom)
+    prompt,paths=build_scientific_context(question,evidence,scope,use_images,zoom)
     prompt+='''\nReturn ONLY JSON: {"claims":[{"claim":"one short atomic factual answer","citations":["E1"]}],"abstention":""}. Answer each requested detail separately. Never repeat the question as a claim. For tables distinguish affirmative and negative row labels, including recurrence versus non-recurrence; do not report unrequested complementary values. Use the exact model name, number and unit. If information is absent or unreadable, do not guess; set abstention to a specific explanation. For a partly answerable question include supported facts and explain missing details. Maximum 10 claims.'''
-    obj, attempts, errors=validated_generate_v2(prompt,paths,V2Answer)
+    obj, attempts, errors=generate_validated_output(prompt,paths,ScientificAnswer)
     return {**obj.model_dump(),'attempts':attempts,'parse_errors':errors,'n_images':len(paths)}
 
-def attribute_v2(claim,evidence):
+def attribute_claim(claim,evidence):
     valid={r['citation_id'] for r in evidence}
     original=claim.get('citations',[])
     chosen=[c for c in original if c in valid]
@@ -595,14 +595,14 @@ def attribute_v2(claim,evidence):
         chosen=[evidence[i]['citation_id'] for i in np.argsort(vectors[1:]@vectors[0])[::-1][:2]]
     return {**claim,'original_citations':original,'citations':list(dict.fromkeys(chosen))}
 
-def verify_v2(question,claim,evidence,scope):
+def verify_claim(question,claim,evidence,scope):
     cited=[r for r in evidence if r['citation_id'] in claim['citations']]
     if not cited:
         return {**claim,'status':'unverifiable','relevant':False,'supporting_ids':[],'explanation':'No candidate evidence.'}
-    prompt,paths=context_v2(question,cited,scope,True,True)
+    prompt,paths=build_scientific_context(question,cited,scope,True,True)
     prompt+=f'''\nClaim to check: {claim['claim']}\nCheck the exact claim against the original question and cited source. A claim must answer the question and respect its source restriction. For visual labels read the full figure and zooms carefully character by character; do not silently correct spelling. For tables check cohort, row, number and unit together, including affirmative versus negative row labels. Questions are not factual claims. Partial support is not full support. Return ONLY JSON: {{"status":"supported|partial|contradicted|unverifiable", "relevant":true, "supporting_ids":["E1"], "explanation":"short reason"}}. Pick one actual status. List only IDs that directly support the claim.'''
     try:
-        obj,attempts,errors=validated_generate_v2(prompt,paths,V2Check,limits=(350,650,900))
+        obj,attempts,errors=generate_validated_output(prompt,paths,VerificationResult,limits=(350,650,900))
         result=obj.model_dump(); ids={r['citation_id'] for r in cited}
         result['supporting_ids']=[x for x in dict.fromkeys(result['supporting_ids']) if x in ids]
         if result['status']=='supported' and (not result['relevant'] or not result['supporting_ids']):
@@ -611,8 +611,8 @@ def verify_v2(question,claim,evidence,scope):
     except ValueError as exc:
         return {**claim,'status':'unverifiable','relevant':False,'supporting_ids':[],'explanation':str(exc),'verification_attempts':3}
 
-# %% V2: LangGraph pipeline
-class V2State(TypedDict,total=False):
+# LangGraph scientific reasoning workflow
+class ResearchState(TypedDict,total=False):
     question:str
     paper_id:str | None
     intent:str
@@ -623,19 +623,19 @@ class V2State(TypedDict,total=False):
     final_answer:str
     n_images:int
 
-def retrieval_node_v2(s):
-    return scoped_retrieval_v2(s['question'],s.get('paper_id'))
+def retrieval_node(s):
+    return retrieve_scoped_evidence(s['question'],s.get('paper_id'))
 
-def reasoning_node_v2(s):
-    r=reason_v2(s['question'],s['evidence'],s['scope'])
+def reasoning_node(s):
+    r=reason_over_evidence(s['question'],s['evidence'],s['scope'])
     return {'reasoning':r,'n_images':r['n_images']}
 
-def verify_node_v2(s):
+def verification_node(s):
     # Attribution is candidate selection; verifier decides which citations actually support the claim.
-    results=[verify_v2(s['question'],attribute_v2(c,s['evidence']),s['evidence'],s['scope']) for c in s['reasoning']['claims']]
+    results=[verify_claim(s['question'],attribute_claim(c,s['evidence']),s['evidence'],s['scope']) for c in s['reasoning']['claims']]
     return {'verification':results}
 
-def synth_node_v2(s):
+def synthesis_node(s):
     kept=[r for r in s['verification'] if r['status']=='supported' and r['relevant']]
     lines=[r['claim']+' '+' '.join(f'[{i}]' for i in r['supporting_ids']) for r in kept]
     # A model-declared absence is not independently verified; label it explicitly.
@@ -645,18 +645,18 @@ def synth_node_v2(s):
         lines.insert(0,'Insufficient verified evidence to provide a factual answer.')
     return {'final_answer':'\n'.join(lines)}
 
-builder_v2=StateGraph(V2State)
-for name,node in [('retrieval',retrieval_node_v2),('reasoning',reasoning_node_v2),('verification',verify_node_v2),('synthesis',synth_node_v2)]:
-    builder_v2.add_node(name,node)
+graph_builder=StateGraph(ResearchState)
+for name,node in [('retrieval',retrieval_node),('reasoning',reasoning_node),('verification',verification_node),('synthesis',synthesis_node)]:
+    graph_builder.add_node(name,node)
 for a,b in [(START,'retrieval'),('retrieval','reasoning'),('reasoning','verification'),('verification','synthesis'),('synthesis',END)]:
-    builder_v2.add_edge(a,b)
-scilens_graph_v2=builder_v2.compile()
+    graph_builder.add_edge(a,b)
+scientific_reasoning_graph=graph_builder.compile()
 
 
 
 
 def load_tables():
-    V2_TABLES.clear()
+    STRUCTURED_TABLES.clear()
     for xml_path in sorted(DIRS['xml'].glob('*.xml')):
         root = ET.parse(xml_path).getroot()
         for wrap in (x for x in root.iter() if local_tag(x) == 'table-wrap'):
@@ -668,7 +668,7 @@ def load_tables():
                 continue
             label = node_text(direct(wrap, 'label'))
             if rows and label:
-                V2_TABLES[(xml_path.stem,label.lower())] = {
+                STRUCTURED_TABLES[(xml_path.stem,label.lower())] = {
                     'rows': rows, 'header_rows': headers,
                     'text': node_text(direct(wrap,'caption')) + '\n' + table_to_context(rows,headers)
                 }
@@ -696,10 +696,10 @@ def initialize():
         faiss_index = faiss.read_index(str(index_path))
         if faiss_index.ntotal != len(scientific_chunks): raise ValueError('FAISS index and corpus do not match.')
         if not torch.cuda.is_available(): raise RuntimeError('Live mode requires a CUDA GPU. Use replay mode for a CPU-only demo.')
-        V2_DIR.mkdir(parents=True, exist_ok=True)
-        (V2_DIR/'visual_tiles').mkdir(exist_ok=True)
+        RUNTIME_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        (RUNTIME_CACHE_DIR/'visual_tiles').mkdir(exist_ok=True)
         load_tables()
-        if not V2_TABLES: raise FileNotFoundError('JATS XML tables missing. Restore data/xml or run prepare_corpus.py.')
+        if not STRUCTURED_TABLES: raise FileNotFoundError('JATS XML tables missing. Restore data/xml or run prepare_corpus.py.')
         embedding_model = SentenceTransformer('BAAI/bge-small-en-v1.5', device='cpu', local_files_only=True)
         bm25_index = BM25Okapi([tokenize_scientific_text(build_embedding_text(r)) for r in scientific_chunks])
         mid = 'Qwen/Qwen2.5-VL-3B-Instruct'
@@ -717,11 +717,11 @@ def ask(question, paper_id=None, mode='scoped_agentic'):
         initialize()
         start=time.perf_counter()
         if mode=='scoped_agentic':
-            result=scilens_graph_v2.invoke({'question':question,'paper_id':paper_id})
+            result=scientific_reasoning_graph.invoke({'question':question,'paper_id':paper_id})
             answer=result['final_answer']
         elif mode in {'scoped_text','scoped_multimodal'}:
-            result=scoped_retrieval_v2(question,paper_id)
-            reasoning=reason_v2(question,result['evidence'],result['scope'],use_images=mode=='scoped_multimodal',zoom=True)
+            result=retrieve_scoped_evidence(question,paper_id)
+            reasoning=reason_over_evidence(question,result['evidence'],result['scope'],use_images=mode=='scoped_multimodal',zoom=True)
             answer='\n'.join(c['claim']+' '+' '.join('['+i+']' for i in c['citations']) for c in reasoning['claims'])
             if reasoning['abstention']: answer+='\nModel-reported limitation: '+reasoning['abstention']
             result.update(reasoning=reasoning,n_images=reasoning['n_images'])
