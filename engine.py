@@ -1,4 +1,3 @@
-"""Runtime for the publisher-assisted SciLens V2 prototype."""
 import os, json, re, time, hashlib, threading
 from pathlib import Path
 from typing import TypedDict, Literal
